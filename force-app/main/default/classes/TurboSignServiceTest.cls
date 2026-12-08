@@ -134,6 +134,32 @@ private class TurboSignServiceTest {
         System.assertEquals(null, e.Related_SObject_Type__c, 'no related type');
     }
 
+    private class CaptureMock implements HttpCalloutMock {
+        public String deliverableBody;
+        public HttpResponse respond(HttpRequest req) {
+            if (req.getEndpoint().endsWith('/v1/deliverable')) deliverableBody = req.getBody();
+            return new TurboSignRouterMock().respond(req);
+        }
+    }
+
+    @IsTest
+    static void aSendNeverMarksItsDocumentAsAPreview() {
+        CaptureMock mock = new CaptureMock();
+        Test.setMock(HttpCalloutMock.class, mock);
+        TurboSignService.SendRequest req = new TurboSignService.SendRequest();
+        req.templateId = 'tmpl-1';
+        req.documentName = 'Lease';
+        req.variables = new List<Object>();
+
+        Test.startTest();
+        String deliverableId = TurboSignService.generateDeliverable(req);
+        Test.stopTest();
+
+        System.assertEquals('del-999', deliverableId, 'the router mock answers del-999');
+        Map<String, Object> sent = (Map<String, Object>) JSON.deserializeUntyped(mock.deliverableBody);
+        System.assert(!sent.containsKey('preview'), 'a send is counted: no preview key, got ' + mock.deliverableBody);
+    }
+
     private static TurboSignService.SendRequest baseRequest() {
         TurboSignService.SendRequest req = new TurboSignService.SendRequest();
         req.templateId = '00000000-0000-0000-0000-000000000000';

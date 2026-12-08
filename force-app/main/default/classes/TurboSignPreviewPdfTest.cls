@@ -81,6 +81,8 @@ private class TurboSignPreviewPdfTest {
             mock.endpoints, 'generates the document, reads its PDF and deletes the deliverable; never prepares or sends a signature');
         System.assert(mock.deliverableRequestBody.contains('Edited Inc'), 'renders the rep\'s edited values');
         System.assertEquals(0, [SELECT COUNT() FROM TurboSign_Envelope__c], 'a preview creates no envelope');
+        Map<String, Object> sent = (Map<String, Object>) JSON.deserializeUntyped(mock.deliverableRequestBody);
+        System.assertEquals(true, sent.get('preview'), 'a preview is rendered as a free, uncounted preview');
     }
 
     @IsTest

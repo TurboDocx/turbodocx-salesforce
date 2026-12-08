@@ -18,6 +18,7 @@ public with sharing class TurboSignService {
         public String completionField;   // §M5 — optional: field to set on the record when signing completes
         public String completionValue;   // §M5 — value to write into completionField
         public Integer generationTimeoutMs; // optional: null keeps the send's full generation timeout
+        public Boolean preview;            // the Review step's Preview PDF only: TurboDocx renders it free and uncounted, with a PREVIEW mark
     }
 
     /**
@@ -47,15 +48,21 @@ public with sharing class TurboSignService {
 
     /**
      * Renders the document for this request at TurboDocx (POST /v1/deliverable) and returns the
-     * deliverable id. One body for every path, so the Review step's Preview PDF shows exactly the
-     * document a send generates.
+     * deliverable id. One body builder for every path, so the Review step's Preview PDF renders the
+     * same content a send generates. Only the preview adds preview: true, which puts a PREVIEW mark
+     * on its PDF.
      */
     public static String generateDeliverable(SendRequest req) {
-        return TurboSignHttpClient.generateDeliverable(new Map<String, Object>{
+        Map<String, Object> body = new Map<String, Object>{
             'templateId' => req.templateId,
             'name'       => req.documentName,
             'variables'  => req.variables
-        }, req.generationTimeoutMs);
+        };
+        // A preview is free and never counted at TurboDocx; a send never sets it
+        if (req.preview == true) {
+            body.put('preview', true);
+        }
+        return TurboSignHttpClient.generateDeliverable(body, req.generationTimeoutMs);
     }
 
     /** API name of the record's SObject type, or null when there is no record. */
