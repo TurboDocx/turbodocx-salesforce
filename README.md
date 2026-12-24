@@ -1,4 +1,4 @@
-[![TurboDocx](https://raw.githubusercontent.com/TurboDocx/SDK/main/banner.png)](https://www.turbodocx.com)
+[![TurboDocx TurboSign for Salesforce](./banner.png)](https://www.turbodocx.com)
 
 <div align="center">
 
