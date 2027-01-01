@@ -138,10 +138,11 @@ public with sharing class TurboSignQuickActionController {
     @TestVisible private static Integer maxPreviewBytes = 1000000;
 
     /**
-     * Review step "Preview PDF": renders this send's document with the rep's edits (the same
-     * POST /v1/deliverable body a send uses) and returns the backend's rendered PDF as base64, so the
-     * browser never needs TurboDocx credentials. Creates no signature request, emails nobody, and does
-     * no DML. The deliverable is deleted again once its PDF is read (best effort).
+     * Review step "Preview PDF": renders this send's document with the rep's edits (the POST
+     * /v1/deliverable body a send uses, plus preview: true, so the PDF carries a PREVIEW mark) and
+     * returns the backend's rendered PDF as base64, so the browser never needs TurboDocx credentials.
+     * Creates no signature request, emails nobody, and does no DML. The deliverable is deleted again
+     * once its PDF is read (best effort).
      * Returns { fileName, base64 }; throws a readable AuraHandledException on failure.
      */
     @AuraEnabled
@@ -157,6 +158,7 @@ public with sharing class TurboSignQuickActionController {
             // Recipients don't stop a preview: the deliverable needs only the template, name and variables.
             TurboSignService.SendRequest req = TurboSignRequestBuilder.buildForPreview(p);
             req.generationTimeoutMs = TurboSignHttpClient.PREVIEW_GENERATION_TIMEOUT_MS;
+            req.preview = true;
             String deliverableId = TurboSignService.generateDeliverable(req);
             Blob pdf;
             try {
